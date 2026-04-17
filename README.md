@@ -4,7 +4,7 @@ emoji: 🚀
 colorFrom: blue
 colorTo: pink
 sdk: static
-suggested_storage: null
+suggested_storage: small
 ---
 
 # 一个猜成语的游戏
