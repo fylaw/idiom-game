@@ -1,8 +1,6 @@
 import React from "react";
-import logo from "./logo.svg";
 import "./App.css";
 
-import { pinyin } from "pinyin-pro";
 import { Tile } from "./Tile";
 
 import { encrypt, decrypt } from "./Utils";
@@ -11,7 +9,7 @@ import { encrypt, decrypt } from "./Utils";
 const yuanyin = "āáǎàōóǒòēéěèīíǐìūúǔùǖǘǚǜü";
 const _yuanyin = "aaaaooooeeeeiiiiuuuuuuuuu";
 
-function App() {
+const App = () => {
   let qIndex = window.location.href.indexOf("q=");
   let q = window.location.href.substring(qIndex + 2);
   console.log(q);
