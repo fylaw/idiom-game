@@ -24,6 +24,7 @@ type WordInfo = {
 type TileProps = {
   wordInfo?: WordInfo;
   revealed?: boolean;
+  delay?: number;
 };
 
 const fetchStateClass = (tileState: boolean, numState?: State) => {
@@ -143,7 +144,7 @@ const fetchNumSymbol = (num: Tune, numState: State, tileState: boolean) => {
   return e;
 };
 
-const Tile: React.FC<TileProps> = ({ wordInfo, revealed }) => {
+const Tile: React.FC<TileProps> = ({ wordInfo, revealed, delay = 0 }) => {
   const [word, setWord] = useState<WordInfo>();
   const [iRevealed, setIRevealed] = useState<boolean>(false);
   const [tileState, setTileState] = useState<boolean>(false);
@@ -164,10 +165,10 @@ const Tile: React.FC<TileProps> = ({ wordInfo, revealed }) => {
 
   return (
     <div className={"w-20 h-20 m1 tile " + (iRevealed ? "revealed" : "")}>
-      <div
-        className="h-20 w-20 border-2 flex flex-x-center relative leading-1em font-serif border-base front"
-        style={{ transitionDelay: "0ms" }}
-      >
+<div
+  className="h-20 w-20 border-2 flex flex-x-center relative leading-1em font-serif border-base front"
+  style={{ transitionDelay: `${delay}ms`, transitionDuration: ".6s" }}
+>
         {word?.word && (
           <>
             <div
@@ -204,15 +205,15 @@ const Tile: React.FC<TileProps> = ({ wordInfo, revealed }) => {
           </>
         )}
       </div>
-      <div
-        className={
-          "h-20 w-20 border-2 flex flex-x-center relative leading-1em font-serif " +
-          (iRevealed ? "border-transparent" : "border-base") +
-          (tileState ? " bg-ok text-white " : " bg-gray-400/8 ") +
-          " back "
-        }
-        style={{ transitionDelay: "0ms", animationDelay: "0ms" }}
-      >
+<div
+  className={
+    "h-20 w-20 border-2 flex flex-x-center relative leading-1em font-serif " +
+    (iRevealed ? "border-transparent" : "border-base") +
+    (tileState ? " bg-ok text-white " : " bg-gray-400/8 ") +
+    " back "
+  }
+  style={{ transitionDelay: `${delay}ms`, animationDelay: `${delay}ms`, transitionDuration: ".6s" }}
+>
         {word?.word && (
           <>
             <div

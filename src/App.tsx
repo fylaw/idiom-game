@@ -7,6 +7,11 @@ import { Tile, Tune, WordInfo } from "./Tile";
 import { decrypt, doCopy, encrypt } from "./Utils";
 import { Popover } from "./Popover";
 
+// 最大猜测次数
+const MAX_STEPS = 10;
+// 显示剩余次数的起始步数
+const SHOW_REMAINING_STEPS = 5;
+
 // 注意,最后一个v是轻声,比如苜蓿的发音
 const yuanyin = "āáǎàōóǒòēéěèīíǐìūúǔùǖǘǚǜü";
 const _yuanyin = "aaaaooooeeeeiiiiuuuuuuuuu";
@@ -24,7 +29,7 @@ const App: React.FC = () => {
   const [currentInput, setCurrentInput] = useState<string>();
   const [currentIdiom, setCurrentIdiom] = useState<string>("");
   const [inputDone, setInputDone] = useState<boolean>(false);
-  const [currentChinese, setCurrentChinese] = useState<WordInfo[]>([
+  const [currentChinese, setCurrentChinese] = useState<Partial<WordInfo>[]>([
     {},
     {},
     {},
@@ -76,7 +81,7 @@ const App: React.FC = () => {
         initialState: "none",
         final: e.final,
         finalHead: e.finalHead,
-        finalBody: _yuanyin[yuanyin.indexOf(e.finalBody)],
+        finalBody: e.finalBody ? _yuanyin[yuanyin.indexOf(e.finalBody)] ?? e.finalBody : e.finalBody,
         finalTail: e.finalTail,
         finalState: "none",
         num: e.num as Tune,
@@ -90,7 +95,7 @@ const App: React.FC = () => {
 
   // 处理按钮点击事件
   const handleClick = () => {
-    if (steps >= 10) return;
+    if (steps >= MAX_STEPS) return;
 
     if (startTime === -1) {
       setStartTime(new Date().getTime());
@@ -183,8 +188,7 @@ const App: React.FC = () => {
       }
     }
 
-    revealedChinese.push(currentChinese);
-    setRevealedChinese(revealedChinese);
+    setRevealedChinese([...revealedChinese, currentChinese as WordInfo[]]);
 
     setCurrentChinese([{}, {}, {}, {}]);
 
@@ -258,7 +262,7 @@ const App: React.FC = () => {
 
           <div className="flex items-center">
             <button
-              className="icon-btn= mx2"
+              className="icon-btn mx2"
               onClick={() => setShowShare(!showShare)}
             >
               <div className="i-carbon-share"></div>
@@ -270,19 +274,20 @@ const App: React.FC = () => {
       <div className="p4">
         <div>
           <div className="flex flex-col pt4 items-center">
-            {revealedChinese?.map((e) => {
+            {revealedChinese?.map((row, rowIndex) => {
               return (
-                <div className="flex ">
-                  {e.map((t) => {
-                    return <Tile revealed wordInfo={t} />;
+                <div className="flex " key={rowIndex}>
+                  {row.map((t, tileIndex) => {
+                    const delay = tileIndex * 300;
+                    return <Tile revealed wordInfo={t} delay={delay} />;
                   })}
                 </div>
               );
             })}
 
             <div className="flex" style={{ display: win ? "none" : "" }}>
-              {currentChinese.map((e) => {
-                return <Tile wordInfo={e} />;
+              {currentChinese.map((e, index) => {
+                return <Tile key={index} wordInfo={e as WordInfo} />;
               })}
             </div>
 
@@ -320,9 +325,9 @@ const App: React.FC = () => {
               </button>
               <div
                 className="op50"
-                style={{ display: steps < 5 || steps > 10 ? "none" : "" }}
+                style={{ display: steps < SHOW_REMAINING_STEPS || steps > MAX_STEPS ? "none" : "" }}
               >
-                剩余 {10 - steps} 次机会
+                剩余 {MAX_STEPS - steps} 次机会
               </div>
             </div>
 
