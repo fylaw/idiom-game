@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useCallback } from "react";
 import "./App.css";
 
 import { pinyin } from "pinyin-pro";
@@ -6,6 +6,7 @@ import { Tile, Tune, WordInfo } from "./Tile";
 
 import { decrypt, doCopy, encrypt } from "./Utils";
 import { Popover } from "./Popover";
+import { getRandomIdiom } from "./Idioms";
 
 // 最大猜测次数
 const MAX_STEPS = 10;
@@ -17,14 +18,33 @@ const yuanyin = "āáǎàōóǒòēéěèīíǐìūúǔùǖǘǚǜü";
 const _yuanyin = "aaaaooooeeeeiiiiuuuuuuuuu";
 
 const App: React.FC = () => {
-  let idiom = "大吉大利";
-  let qIndex = window.location.href.indexOf("q=");
-  if (qIndex !== -1) {
-    let q = window.location.href.substring(qIndex + 2);
-    idiom = decrypt(q) || "大吉大利";
-  }
+  const getInitialIdiom = () => {
+    let qIndex = window.location.href.indexOf("q=");
+    if (qIndex !== -1) {
+      let q = window.location.href.substring(qIndex + 2);
+      return decrypt(q) || getRandomIdiom();
+    }
+    return getRandomIdiom();
+  };
 
-  let idiomWordInfo = pinyin(idiom, { type: "all" });
+  const [idiom, setIdiom] = useState<string>(getInitialIdiom);
+  const [idiomWordInfo, setIdiomWordInfo] = useState(() => pinyin(idiom, { type: "all" }));
+
+  const restartGame = useCallback(() => {
+    const newIdiom = getRandomIdiom();
+    setIdiom(newIdiom);
+    setIdiomWordInfo(pinyin(newIdiom, { type: "all" }));
+    setCurrentInput("");
+    setCurrentIdiom("");
+    setInputDone(false);
+    setCurrentChinese([{}, {}, {}, {}]);
+    setRevealedChinese([]);
+    setWin(false);
+    setSteps(0);
+    setStartTime(-1);
+    setTimeUsed("");
+    setGameOver(false);
+  }, []);
 
   const [currentInput, setCurrentInput] = useState<string>();
   const [currentIdiom, setCurrentIdiom] = useState<string>("");
@@ -38,6 +58,7 @@ const App: React.FC = () => {
   const [revealedChinese, setRevealedChinese] = useState<WordInfo[][]>([]);
 
   const [win, setWin] = useState<boolean>(false);
+  const [gameOver, setGameOver] = useState<boolean>(false);
   const [steps, setSteps] = useState<number>(0);
   const [startTime, setStartTime] = useState<number>(-1);
   const [timeUsed, setTimeUsed] = useState<string>("");
@@ -196,10 +217,14 @@ const App: React.FC = () => {
     setInputDone(false);
 
     setSteps(steps + 1);
-    setWin(idiom === currentIdiom);
+    const isWin = idiom === currentIdiom;
+    setWin(isWin);
 
-    if (idiom === currentIdiom) {
+    if (isWin) {
       setTimeUsed(showTimeUsed(startTime, new Date().getTime()));
+      setGameOver(true);
+    } else if (steps + 1 >= MAX_STEPS) {
+      setGameOver(true);
     }
   };
 
@@ -295,7 +320,7 @@ const App: React.FC = () => {
 
             <div
               className="flex flex-col gap-2 items-center"
-              style={{ display: win ? "none" : "" }}
+              style={{ display: gameOver ? "none" : "" }}
             >
               <div className="relative  border-2 border-base rounded-0">
                 <input
@@ -331,10 +356,22 @@ const App: React.FC = () => {
               </div>
             </div>
 
-            <div style={{ display: win ? "" : "none" }}>
+            <div style={{ display: gameOver ? "" : "none" }}>
               <div className="op50 my1 text-sm ws-nowrap text-center">
-                {steps}步 · {timeUsed}
+                {win ? `${steps}步 · ${timeUsed}` : `正确答案是: ${idiom}`}
               </div>
+              <button
+                className="mt3 btn"
+                style={{
+                  paddingLeft: "1.5rem",
+                  paddingRight: "1.5rem",
+                  paddingTop: ".5rem",
+                  paddingBottom: ".5rem",
+                }}
+                onClick={restartGame}
+              >
+                重新开始
+              </button>
             </div>
           </div>
         </div>
